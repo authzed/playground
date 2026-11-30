@@ -691,15 +691,16 @@ export function ThemedAppView(props: {
 
   return (
     <div className="isolate flex h-screen w-screen flex-col overflow-hidden">
-      <AnnouncementBar contentId="authzed-cloud">
-        Deploy fully managed SpiceDB clusters on AuthZed Cloud.{" "}
+      <AnnouncementBar contentId="schedule-demo">
+        Taking your schema to production? Walk through your permissions model with an AuthZed
+        engineer.{" "}
         <a
-          href="https://authzed.com/cloud/signup?utm_source=playground&utm_medium=announcement_bar&utm_campaign=authzed_cloud"
+          href="https://authzed.com/schedule-demo?utm_source=playground&utm_medium=announcement_bar&utm_campaign=schedule_demo"
           target="_blank"
           rel="noreferrer"
           className="font-medium underline underline-offset-4"
         >
-          Try now →
+          Book a session →
         </a>
       </AnnouncementBar>
       <DiscardConfirmationDialog
