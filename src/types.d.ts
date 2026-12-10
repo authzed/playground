@@ -24,6 +24,9 @@ declare global {
       importObject: WebAssembly.Imports;
       run: (instance: object) => void;
     };
+    // The `fs` shim installed by wasm_exec.js, saved in index.html.
+    goFsShim?: object;
+    fs?: unknown;
     Crate: new (options: Options) => Crate;
     runZedCommand?: (jsonString: string, args: string[]) => string;
     runSpiceDBDeveloperRequest?: (jsonString: string) => string;

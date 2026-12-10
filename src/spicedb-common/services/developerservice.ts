@@ -26,6 +26,8 @@ import {
   DeveloperResponseSchema,
 } from "../protodefs/developer/v1/developer_pb";
 
+import { restoreGoFsShim } from "./gofs";
+
 const WASM_FILE = `/static/main.wasm`;
 const ESTIMATED_WASM_BINARY_SIZE = 46376012; // bytes
 
@@ -299,6 +301,7 @@ export function useDeveloperService(): DeveloperService {
 
     try {
       const result = await WebAssembly.instantiateStreaming(refetched, go.importObject);
+      restoreGoFsShim();
       go.run(result.instance);
       setState({
         status: "ready",
