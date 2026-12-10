@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <script src="/wasm_exec.js"></script>
+    <script>
+      // Keep a reference to the `fs` shim installed by wasm_exec.js: third-party
+      // tags loaded later may assign their own global `fs`, which breaks Go WASM.
+      window.goFsShim = window.fs;
+    </script>
 
     <meta charset="utf-8" />
     <meta name="robots" content="index, follow" />

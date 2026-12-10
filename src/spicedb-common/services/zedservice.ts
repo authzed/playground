@@ -6,6 +6,8 @@ import { parseRelationships } from "../parsing";
 import { RelationTuple as Relationship } from "../protodefs/core/v1/core_pb";
 import { RequestContextSchema } from "../protodefs/developer/v1/developer_pb";
 
+import { restoreGoFsShim } from "./gofs";
+
 const WASM_FILE = `/static/zed.wasm`;
 const ESTIMATED_WASM_BINARY_SIZE = 55126053; // bytes
 
@@ -111,6 +113,7 @@ export function useZedService(): ZedService {
 
     try {
       const result = await WebAssembly.instantiateStreaming(refetched, go.importObject);
+      restoreGoFsShim();
       go.run(result.instance);
       setState({
         status: "ready",
