@@ -9,6 +9,7 @@ import {
   MiniMap,
   MarkerType,
   NodeTypes,
+  EdgeTypes,
   useNodesState,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -17,8 +18,8 @@ import { useCallback, useMemo, useState, useEffect, MouseEvent } from "react";
 import { RelationTuple as Relationship } from "@/spicedb-common/protodefs/core/v1/core_pb";
 import { useRelationshipsService } from "@/spicedb-common/services/relationshipsservice";
 
-import { CustomEdgeType } from "./CustomEdge";
-import { NodeTooltip, EdgeTooltip } from "./GraphTooltip";
+import CustomEdge, { CustomEdgeType, RelationsLabel } from "./CustomEdge";
+import { NodeTooltip, EdgeTooltip, EdgeRelationship } from "./GraphTooltip";
 import { RelationshipNode, RelationshipNodeType } from "./RelationshipNode";
 
 export interface RelationshipGraphProps {
@@ -40,6 +41,11 @@ function createNodeId(namespace: string, objectId: string): string {
 // Helper to create a display label for a node
 function createNodeLabel(namespace: string, objectId: string): string {
   return `${namespace}:${objectId}`;
+}
+
+// Helper to create a display label for a relationship on an edge
+function createEdgeLabel({ relation, subjectRelation }: EdgeRelationship): string {
+  return relation && subjectRelation ? `${relation} (${subjectRelation})` : relation;
 }
 
 // Use dagre to compute the layout
@@ -85,13 +91,15 @@ const nodeTypes: NodeTypes = {
   relationship: RelationshipNode,
 };
 
+// Define custom edge types
+const edgeTypes: EdgeTypes = {
+  custom: CustomEdge,
+};
+
 // TODO: this type is a hack
 type RelationshipGraphEdgeType = Omit<CustomEdgeType, "data"> & {
   data: CustomEdgeType["data"] & {
-    relation: string;
-    subjectRelation?: string;
-    caveat?: string;
-    expiration?: string;
+    relationships: EdgeRelationship[];
   };
 };
 
@@ -118,7 +126,6 @@ export default function RelationshipGraph({ relationships, schema }: Relationshi
         relationships: Relationship[];
       }
     >();
-    const edges: RelationshipGraphEdgeType[] = [];
 
     // First pass: collect all nodes and their relationships
     // TODO: just do this in a single pass
@@ -175,8 +182,12 @@ export default function RelationshipGraph({ relationships, schema }: Relationshi
       },
     );
 
-    // Third pass: create edges with labels and data
-    // TODO: use a map() for this
+    // Third pass: group the relationships by the pair of nodes they connect, since edges
+    // between the same two nodes would otherwise be drawn on top of each other.
+    const edgeGroups = new Map<
+      string,
+      { source: string; target: string; relationships: EdgeRelationship[] }
+    >();
     relationships.forEach((rel) => {
       if (!rel.resourceAndRelation || !rel.subject) {
         return;
@@ -188,33 +199,42 @@ export default function RelationshipGraph({ relationships, schema }: Relationshi
       );
       const subjectId = createNodeId(rel.subject.namespace, rel.subject.objectId);
 
-      // Add edge from subject to resource with relation label
-      const relationLabel = rel.resourceAndRelation.relation
-        ? `${rel.resourceAndRelation.relation}${rel.subject.relation && rel.subject.relation !== "..." ? ` (${rel.subject.relation})` : ""}`
-        : "";
-
-      edges.push({
-        id: `${resourceId}:${relationLabel}:${subjectId}`,
-        source: resourceId,
-        target: subjectId,
-        label: relationLabel,
-        markerEnd: {
-          type: MarkerType.ArrowClosed,
-        },
-        animated: false,
-        data: {
-          relation: rel.resourceAndRelation.relation || "",
-          subjectRelation:
-            rel.subject.relation && rel.subject.relation !== "..."
-              ? rel.subject.relation
-              : undefined,
-          caveat: rel.caveat?.caveatName || undefined,
-          expiration: rel.optionalExpirationTime
-            ? new Date(Number(rel.optionalExpirationTime.seconds) * 1000).toISOString()
-            : undefined,
-        },
+      const key = `${resourceId}->${subjectId}`;
+      if (!edgeGroups.has(key)) {
+        edgeGroups.set(key, { source: resourceId, target: subjectId, relationships: [] });
+      }
+      edgeGroups.get(key)!.relationships.push({
+        relation: rel.resourceAndRelation.relation || "",
+        subjectRelation:
+          rel.subject.relation && rel.subject.relation !== "..." ? rel.subject.relation : undefined,
+        caveat: rel.caveat?.caveatName || undefined,
+        expiration: rel.optionalExpirationTime
+          ? new Date(Number(rel.optionalExpirationTime.seconds) * 1000).toISOString()
+          : undefined,
       });
     });
+
+    // Fourth pass: create an edge from resource to subject for each group
+    const edges: RelationshipGraphEdgeType[] = Array.from(edgeGroups.entries()).map(
+      ([id, { source, target, relationships }]) => {
+        const labels = Array.from(new Set(relationships.map(createEdgeLabel).filter(Boolean)));
+
+        return {
+          id,
+          type: "custom",
+          source,
+          target,
+          markerEnd: {
+            type: MarkerType.ArrowClosed,
+          },
+          animated: false,
+          data: {
+            label: labels.length > 1 ? <RelationsLabel labels={labels} /> : labels[0],
+            relationships,
+          },
+        };
+      },
+    );
 
     const layouted = getLayoutedElements(nodes, edges);
 
@@ -277,6 +297,7 @@ export default function RelationshipGraph({ relationships, schema }: Relationshi
         onNodeMouseEnter={handleNodeMouseEnter}
         onNodeMouseLeave={handleNodeMouseLeave}
         edges={edges}
+        edgeTypes={edgeTypes}
         onEdgeMouseEnter={handleEdgeMouseEnter}
         onEdgeMouseLeave={handleEdgeMouseLeave}
         nodesConnectable={false}
@@ -327,12 +348,7 @@ export default function RelationshipGraph({ relationships, schema }: Relationshi
             pointerEvents: "none",
           }}
         >
-          <EdgeTooltip
-            relation={hoveredEdge.data?.relation}
-            subjectRelation={hoveredEdge.data?.subjectRelation}
-            caveat={hoveredEdge.data?.caveat}
-            expiration={hoveredEdge.data?.expiration}
-          />
+          <EdgeTooltip relationships={hoveredEdge.data.relationships} />
         </div>
       )}
     </div>

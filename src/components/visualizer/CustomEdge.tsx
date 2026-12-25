@@ -9,6 +9,22 @@ export type CustomEdgeType = Edge<{
   label?: ReactNode; // JSX label content
 }>;
 
+/**
+ * RelationsLabel lists the labels of multiple relations that share a single edge.
+ */
+export function RelationsLabel({ labels }: { labels: ReactNode[] }) {
+  return (
+    <div>
+      <strong>Relations:</strong>
+      <ul style={{ margin: "2px 0 0 0", paddingLeft: "12px", listStyleType: "disc" }}>
+        {labels.map((label, idx) => (
+          <li key={idx}>{label}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function CustomEdge({
   id,
   sourceX,

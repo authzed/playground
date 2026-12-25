@@ -18,7 +18,7 @@ import { useMemo, useEffect } from "react";
 import { RelationTuple as Relationship } from "@/spicedb-common/protodefs/core/v1/core_pb";
 import { useRelationshipsService } from "@/spicedb-common/services/relationshipsservice";
 
-import CustomEdge, { CustomEdgeType } from "./CustomEdge";
+import CustomEdge, { CustomEdgeType, RelationsLabel } from "./CustomEdge";
 import { RelationshipNode, RelationshipNodeType } from "./RelationshipNode";
 
 export interface SchemaGraphProps {
@@ -153,16 +153,7 @@ function generateSchemaEdges(definitions: ParsedObjectDefinition[]): Edge[] {
     } else {
       // Multiple edges: combine into one with bulleted list labels
       const labels = group.map((e) => e.label).filter(Boolean);
-      const combinedLabel = (
-        <div>
-          <strong>Relations:</strong>
-          <ul style={{ margin: "2px 0 0 0", paddingLeft: "12px", listStyleType: "disc" }}>
-            {labels.map((label, idx) => (
-              <li key={idx}>{label}</li>
-            ))}
-          </ul>
-        </div>
-      );
+      const combinedLabel = <RelationsLabel labels={labels} />;
 
       // Use the first edge as the base and update its data.label
       const consolidatedEdge = {
