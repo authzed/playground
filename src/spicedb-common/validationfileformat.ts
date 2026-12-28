@@ -3,6 +3,8 @@ import z from "zod";
 
 export const zAssertionData = z.object({
   assertTrue: z.array(z.string()).optional(),
+  // An assertCaveated key without entries is null, which SpiceDB reads as having no assertions.
+  assertCaveated: z.array(z.string()).nullish(),
   assertFalse: z.array(z.string()).optional(),
 });
 export type AssertionData = z.infer<typeof zAssertionData>;
