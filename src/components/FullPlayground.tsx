@@ -782,24 +782,26 @@ export function ThemedAppView(props: {
           <TooltipContent>Docs</TooltipContent>
         </Tooltip>
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              size="sm"
-              variant={sharingStatus === SharingStatus.SHARE_ERROR ? "destructive" : "default"}
-              onClick={conductSharing}
-              disabled={
-                sharingStatus === SharingStatus.SHARING ||
-                validationState.status === ValidationStatus.RUNNING
-              }
-              className="bg-chrome-soft-button hover:bg-chrome-soft-button/80 text-foreground"
-            >
-              {sharingStatus === SharingStatus.SHARE_ERROR ? <X /> : <Share2 />}
-              Share
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Share</TooltipContent>
-        </Tooltip>
+        {AppConfig().shareApiEndpoint && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="sm"
+                variant={sharingStatus === SharingStatus.SHARE_ERROR ? "destructive" : "default"}
+                onClick={conductSharing}
+                disabled={
+                  sharingStatus === SharingStatus.SHARING ||
+                  validationState.status === ValidationStatus.RUNNING
+                }
+                className="bg-chrome-soft-button hover:bg-chrome-soft-button/80 text-foreground"
+              >
+                {sharingStatus === SharingStatus.SHARE_ERROR ? <X /> : <Share2 />}
+                Share
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Share</TooltipContent>
+          </Tooltip>
+        )}
 
         <Tooltip>
           <TooltipTrigger asChild>
@@ -946,7 +948,13 @@ const DiscardConfirmationDialog = ({
         <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
         <AlertDialogDescription>
           You have unsaved edits. Loading will replace your current schema, relationships, and
-          assertions. Consider <b>Share</b> or <b>Download</b> first to keep a copy.
+          assertions. Consider{" "}
+          {AppConfig().shareApiEndpoint && (
+            <>
+              <b>Share</b> or{" "}
+            </>
+          )}
+          <b>Download</b> first to keep a copy.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
