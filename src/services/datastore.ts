@@ -270,11 +270,11 @@ export abstract class DataStore {
   public loadFromParsed(p: ParsedValidation) {
     this.load({
       schema: p.schema,
-      relationshipsYaml: p.relationships,
+      relationshipsYaml: p.relationships ?? "",
       assertionsYaml: yaml.stringify(p.assertions ?? { assertTrue: [], assertFalse: [] }, {
         lineWidth: 0,
       }),
-      verificationYaml: yaml.stringify(p.validation, { lineWidth: 0 }),
+      verificationYaml: yaml.stringify(p.validation ?? {}, { lineWidth: 0 }),
     });
   }
 

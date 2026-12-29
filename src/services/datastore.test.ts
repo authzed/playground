@@ -2,6 +2,24 @@ import { describe, expect, it } from "vitest";
 
 import { DataStoreItemKind, EphemeralDataStore } from "./datastore";
 
+describe("DataStore loading a document with missing sections", () => {
+  it.each([undefined, null])("loads %s relationships as empty", (relationships) => {
+    const store = new EphemeralDataStore();
+    store.loadFromParsed({ schema: "definition user {}", relationships });
+
+    expect(store.getSingletonByKind(DataStoreItemKind.RELATIONSHIPS).editableContents).toBe("");
+  });
+
+  it("loads missing expected relations as an empty map", () => {
+    const store = new EphemeralDataStore();
+    store.loadFromParsed({ schema: "definition user {}" });
+
+    expect(store.getSingletonByKind(DataStoreItemKind.EXPECTED_RELATIONS).editableContents).toBe(
+      "{}\n",
+    );
+  });
+});
+
 describe("DataStore baseline tracking", () => {
   it("isModified returns false when no baseline is set", () => {
     const store = new EphemeralDataStore();
