@@ -79,49 +79,61 @@ The signing process has been automated by [CLA Assistant][cla-assistant] during 
 
 ## Common tasks
 
-We use [yarn](https://yarnpkg.com/) to manage dependencies and do common tasks.
+We use [pnpm](https://pnpm.io/installation) to manage dependencies and do common tasks.
 
 ### Installing dependencies
 
 Setup git submodules: `git submodule update --init --recursive`
 
-Run `yarn install` in the _root_ project directory.
+Run `pnpm install` in the _root_ project directory.
 
-Install LFS: `git lfs install`
+Install [Git LFS] and download the prebuilt WASM files: `git lfs install && git lfs pull`
+
+[Git LFS]: https://git-lfs.com/
 
 ### Running for development
 
 ```
-yarn run dev
+pnpm dev
 ```
 
 ### Testing
 
-In order to build and test the project, a [modern version of node] and knowledge of [React app architecture] are required.
+In order to build and test the project, the [version of node] in `.nvmrc` and knowledge of [React app architecture] are required.
 
-[modern version of node]: https://nodejs.org/en/about/previous-releases
+[version of node]: https://github.com/authzed/playground/blob/main/.nvmrc
 [React app architecture]: https://react.dev/
 
+The browser tests run in Chromium. Install the version that Playwright expects:
+
 ```sh
-yarn run test
+pnpm exec playwright install chromium
 ```
 
-To run integration tests:
+To run all tests (add `--run` to exit when they finish instead of watching for changes):
 
 ```sh
-yarn run cy:run
+pnpm test
 ```
 
-### Linting
+To run only the unit tests or only the browser tests:
 
 ```sh
-yarn run lint
+pnpm test:unit
+pnpm test:browser
+```
+
+### Linting and formatting
+
+```sh
+pnpm lint
+pnpm format
 ```
 
 ### Adding dependencies
 
 ```sh
-yarn add <package>
+pnpm add <package>
 ```
 
 ### Updating wasm dependencies
@@ -129,12 +141,14 @@ yarn add <package>
 The project contains prebuilt WASM files for versions of both SpiceDB and zed. To update them:
 
 1. Edit the [wasm-config.json] file with the desired tag/commit hash
-2. Run `yarn run update:deps`
+2. Run `pnpm update:deps`
 
-> ℹ️ [jq] is required and must be installed.
+> ℹ️ [jq], [Go] and [buf] are required and must be installed.
 
-[wasm-config.json]: https://github.com/authzed/playground/blob/main/spicedb-common/wasm-config.json
+[wasm-config.json]: https://github.com/authzed/playground/blob/main/src/wasm-config.json
 [jq]: https://jqlang.github.io/jq/
+[Go]: https://go.dev/doc/install
+[buf]: https://buf.build/docs/cli/installation/
 
 ### Building the Docker Container
 

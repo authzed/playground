@@ -35,8 +35,14 @@ As of 2021, broken access control became the #1 threat to the web. With SpiceDB,
 
 ## Run locally
 
+With the Node.js version in [.nvmrc](.nvmrc), [pnpm](https://pnpm.io/installation) and [Git LFS](https://git-lfs.com/) installed, run in a clone of this repository:
+
 ```command
-yarn add global serve && yarn build && cd build && serve
+git lfs install && git lfs pull
+git submodule update --init --recursive
+pnpm install
+pnpm build
+pnpm exec serve -s build
 ```
 
 ## Deploying
