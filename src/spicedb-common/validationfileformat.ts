@@ -23,7 +23,7 @@ export type ValidationData = z.infer<typeof zValidationData>;
 
 export const zParsedValidation = z.object({
   schema: z.string(),
-  relationships: z.string(),
+  relationships: z.string().nullish(),
   assertions: zAssertionData.optional(),
   validation: zValidationData.optional(),
   checkWatches: zCheckWatches.optional(),
