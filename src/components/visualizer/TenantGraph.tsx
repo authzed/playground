@@ -27,26 +27,33 @@ export default function TenantGraph({ schema, relationships }: TenantGraphProps)
   const [viewMode, setViewMode] = useState("relationships");
 
   return (
-    <div className="w-full h-full relative">
-      {/* Toggle for view mode */}
-      <div className="absolute top-4 left-4 z-10 bg-background rounded-md shadow-sm">
-        <ToggleGroup value={viewMode} variant="outline" type="single" onValueChange={setViewMode}>
-          <ToggleGroupItem
-            value="relationships"
-            title="Relationship Graph"
-            className="cursor-pointer"
-          >
+    <div className="flex flex-col w-full h-full">
+      <div className="shrink-0 px-2 py-1 border-b border-chrome-divider bg-background">
+        <ToggleGroup
+          value={viewMode}
+          variant="outline"
+          type="single"
+          size="sm"
+          // Clicking the selected item emits an empty value; one view is always shown.
+          onValueChange={(value) => value && setViewMode(value)}
+          aria-label="Visualizer view"
+        >
+          <ToggleGroupItem value="relationships" className="cursor-pointer px-2">
             <Network className="w-4 h-4" />
+            Relationships
           </ToggleGroupItem>
-          <ToggleGroupItem value="schema" title="Schema Graph" className="cursor-pointer">
+          <ToggleGroupItem value="schema" className="cursor-pointer px-2">
             <GitBranch className="w-4 h-4" />
+            Schema
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
 
-      {viewMode === "relationships"
-        ? schema && <RelationshipGraph schema={schema} relationships={relationships ?? []} />
-        : schema && <SchemaGraph schema={schema} relationships={relationships} />}
+      <div className="flex-1 min-h-0">
+        {viewMode === "relationships"
+          ? schema && <RelationshipGraph schema={schema} relationships={relationships ?? []} />
+          : schema && <SchemaGraph schema={schema} relationships={relationships} />}
+      </div>
     </div>
   );
 }
