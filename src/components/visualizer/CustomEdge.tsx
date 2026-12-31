@@ -9,16 +9,19 @@ export type CustomEdgeType = Edge<{
   label?: ReactNode; // JSX label content
 }>;
 
-// A longer list does not fit between two nodes.
-const MAX_LISTED_RELATIONS = 5;
-
 /**
  * RelationsLabel lists the labels of multiple relations that share a single edge.
+ * Only set maxListed if the hidden relations can be seen elsewhere, such as in a tooltip.
  */
-export function RelationsLabel({ labels }: { labels: ReactNode[] }) {
+export function RelationsLabel({
+  labels,
+  maxListed = Infinity,
+}: {
+  labels: ReactNode[];
+  maxListed?: number;
+}) {
   // The "+N more" line takes the place of one relation.
-  const listed =
-    labels.length > MAX_LISTED_RELATIONS ? labels.slice(0, MAX_LISTED_RELATIONS - 1) : labels;
+  const listed = labels.length > maxListed ? labels.slice(0, maxListed - 1) : labels;
 
   return (
     <div>

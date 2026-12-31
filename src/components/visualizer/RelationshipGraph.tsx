@@ -91,6 +91,9 @@ const nodeTypes: NodeTypes = {
   relationship: RelationshipNode,
 };
 
+// A longer list does not fit between two nodes. The edge tooltip shows every relation.
+const MAX_LISTED_RELATIONS = 5;
+
 // Define custom edge types
 const edgeTypes: EdgeTypes = {
   custom: CustomEdge,
@@ -229,7 +232,12 @@ export default function RelationshipGraph({ relationships, schema }: Relationshi
           },
           animated: false,
           data: {
-            label: labels.length > 1 ? <RelationsLabel labels={labels} /> : labels[0],
+            label:
+              labels.length > 1 ? (
+                <RelationsLabel labels={labels} maxListed={MAX_LISTED_RELATIONS} />
+              ) : (
+                labels[0]
+              ),
             relationships,
           },
         };

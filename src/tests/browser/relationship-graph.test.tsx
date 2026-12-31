@@ -4,6 +4,7 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 
 import RelationshipGraph from "../../components/visualizer/RelationshipGraph";
+import SchemaGraph from "../../components/visualizer/SchemaGraph";
 import "../../index.css";
 import { parseRelationships } from "../../spicedb-common/parsing";
 
@@ -81,7 +82,14 @@ environment:production#approver@user:alice[expiration:2030-01-02T03:04:05Z]`,
 
     // The tooltip still has every relation.
     await userEvent.hover(screen.getByText("Relations:"));
-    await expect.poll(() => screen.getByText("Relation:").elements()).toHaveLength(count);
+    await expect
+      .poll(() =>
+        screen
+          .getByText("Relation:")
+          .elements()
+          .map((el) => el.nextElementSibling?.textContent),
+      )
+      .toEqual(Array.from({ length: count }, (_, i) => `rel${i + 1}`));
   });
 
   it("shows a relation once when the same relationship is repeated", async () => {
@@ -94,5 +102,33 @@ environment:production#approver@user:alice[on_call]`,
     expect(screen.container.querySelector(".react-flow__edgelabel-renderer")?.textContent).toBe(
       "approver",
     );
+  });
+});
+
+describe("SchemaGraph edges", () => {
+  it("lists every relation, as there is no tooltip to show hidden ones", async () => {
+    const relations = Array.from({ length: 6 }, (_, i) => `rel${i + 1}`);
+    const relationships = parseRelationships("environment:production#rel1@user:alice");
+    const { schema } = parse(`
+definition user {}
+
+definition environment {
+${relations.map((name) => `  relation ${name}: user`).join("\n")}
+}
+`);
+
+    const screen = await render(
+      <div style={{ width: 800, height: 600 }}>
+        <SchemaGraph schema={schema!} relationships={relationships} />
+      </div>,
+    );
+
+    await expect.element(screen.getByText("Relations:")).toBeInTheDocument();
+    expect(
+      screen
+        .getByRole("listitem")
+        .elements()
+        .map((el) => el.textContent),
+    ).toEqual(relations);
   });
 });
