@@ -9,18 +9,26 @@ export type CustomEdgeType = Edge<{
   label?: ReactNode; // JSX label content
 }>;
 
+// A longer list does not fit between two nodes.
+const MAX_LISTED_RELATIONS = 5;
+
 /**
  * RelationsLabel lists the labels of multiple relations that share a single edge.
  */
 export function RelationsLabel({ labels }: { labels: ReactNode[] }) {
+  // The "+N more" line takes the place of one relation.
+  const listed =
+    labels.length > MAX_LISTED_RELATIONS ? labels.slice(0, MAX_LISTED_RELATIONS - 1) : labels;
+
   return (
     <div>
       <strong>Relations:</strong>
       <ul style={{ margin: "2px 0 0 0", paddingLeft: "12px", listStyleType: "disc" }}>
-        {labels.map((label, idx) => (
+        {listed.map((label, idx) => (
           <li key={idx}>{label}</li>
         ))}
       </ul>
+      {listed.length < labels.length && <div>+{labels.length - listed.length} more</div>}
     </div>
   );
 }

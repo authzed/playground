@@ -60,6 +60,30 @@ environment:production#approver@user:alice[expiration:2030-01-02T03:04:05Z]`,
     await expect.element(screen.getByText("2030-01-02T03:04:05.000Z")).toBeInTheDocument();
   });
 
+  it.each([
+    { count: 5, listed: ["rel1", "rel2", "rel3", "rel4", "rel5"], more: null },
+    { count: 6, listed: ["rel1", "rel2", "rel3", "rel4"], more: "+2 more" },
+  ])("limits the label of an edge with $count relations", async ({ count, listed, more }) => {
+    const screen = await renderGraph(
+      Array.from({ length: count }, (_, i) => `environment:production#rel${i + 1}@user:alice`).join(
+        "\n",
+      ),
+    );
+
+    await expect.element(screen.getByText("Relations:")).toBeInTheDocument();
+    expect(
+      screen
+        .getByRole("listitem")
+        .elements()
+        .map((el) => el.textContent),
+    ).toEqual(listed);
+    expect(screen.getByText(/^\+\d+ more$/).query()?.textContent ?? null).toBe(more);
+
+    // The tooltip still has every relation.
+    await userEvent.hover(screen.getByText("Relations:"));
+    await expect.poll(() => screen.getByText("Relation:").elements()).toHaveLength(count);
+  });
+
   it("shows a relation once when the same relationship is repeated", async () => {
     const screen = await renderGraph(
       `environment:production#approver@user:alice
